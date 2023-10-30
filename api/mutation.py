@@ -3,8 +3,11 @@ from langchain.vectorstores import Chroma
 from langchain.embeddings import OpenAIEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.document_loaders import TextLoader
+from langchain.chat_models import ChatOpenAI
+from langchain.chains import ConversationalRetrievalChain
 import os
 import logging
+from utils.process import write_code_from_response
 
 os.environ["OPENAI_API_KEY"] = "REDACTED_OPENAI_KEY_1"
 
@@ -61,3 +64,32 @@ def create_embeddings_from_project(obj, info, repo_path, file_extensions, use_de
         "result": True,
         "errors": []
     }
+
+@convert_kwargs_to_snake_case
+def get_answer_for_question_and_create_file(obj, info, question, directory_path, filename="new_file"):
+    persist_directory = 'db_code'
+    embedding = OpenAIEmbeddings()
+
+    vectordb = Chroma(persist_directory=persist_directory,
+                      embedding_function=embedding)
+
+    retriever = vectordb.as_retriever(search_kwargs={"k": 2})
+
+    model = ChatOpenAI(model='gpt-3.5-turbo')
+    qa = ConversationalRetrievalChain.from_llm(model, retriever=retriever)
+
+    chat_history = []
+
+    result = qa({"question": question, "chat_history": chat_history})
+
+    code_result = write_code_from_response(result['answer'], directory_path, filename)
+    if code_result == 1:
+        return {
+            "result": f"File '{filename}' successfully created in '{directory_path}'",
+            "errors": []
+        }
+    else:
+        return {
+            "result": "Fail",
+            "errors": []
+        }

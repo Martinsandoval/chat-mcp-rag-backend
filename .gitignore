@@ -2,3 +2,14 @@
 .db/
 .venv/
 .db_code/
+
+# Secrets — never commit real values
+.env
+credentials.json
+
+# Runtime artifacts
+__pycache__/
+*.pyc
+*.pyo
+instance/
+*.db

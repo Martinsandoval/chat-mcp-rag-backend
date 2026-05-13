@@ -5,6 +5,19 @@ from flask import request, jsonify
 
 from api.mutation import create_embedding, create_embeddings_from_project, get_answer_for_question_and_create_file
 from api.query import get_suggestion_for_text, get_code_solution_for_question
+import api.upload        # registers POST /upload and GET /upload/status
+import api.auth          # registers GET /auth/* routes
+import api.drive_data    # registers GET|POST /drive/* routes
+import api.drive_logs    # registers SSE /drive/folders/<id>/stream-logs
+import api.linkedin      # registers GET /linkedin/conversations
+import tools             # triggers @register on every tool in tools/
+import api.orchestrator  # registers POST /chat
+
+from database import db
+import database.models   # ensure all models are registered before create_all
+
+with app.app_context():
+    db.create_all()
 
 query = ObjectType("Query")
 mutation = ObjectType("Mutation")
@@ -36,5 +49,5 @@ def graphql_server():
 
 
 if __name__ == '__main__':
-    app.run()
+    app.run(threaded=True)
 

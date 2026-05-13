@@ -1,15 +1,15 @@
 from ariadne import convert_kwargs_to_snake_case
-from langchain.vectorstores import Chroma
-from langchain.embeddings import OpenAIEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.document_loaders import TextLoader
-from langchain.chat_models import ChatOpenAI
-from langchain.chains import ConversationalRetrievalChain
+from langchain_community.vectorstores import Chroma
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.document_loaders import TextLoader
+from langchain_classic.chains import ConversationalRetrievalChain
 import os
 import logging
 from utils.process import write_code_from_response
 
-os.environ['OPENAI_API_KEY'] = 'REDACTED_OPENAI_KEY_2'
+_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 @convert_kwargs_to_snake_case
@@ -19,7 +19,7 @@ def create_embedding(obj, info, document):
     texts = text_splitter.create_documents(arr_docs)
     persist_directory = 'db'
 
-    embedding = OpenAIEmbeddings()
+    embedding = HuggingFaceEmbeddings(model_name=_EMBED_MODEL)
 
     vectordb = Chroma.from_documents(documents=texts,
                                      embedding=embedding,
@@ -53,7 +53,7 @@ def create_embeddings_from_project(obj, info, repo_path, file_extensions, use_de
     else:
         persist_directory = 'db_code'
 
-    embedding = OpenAIEmbeddings()
+    embedding = HuggingFaceEmbeddings(model_name=_EMBED_MODEL)
 
     vectordb = Chroma.from_documents(documents=texts,
                                      embedding=embedding,
@@ -68,7 +68,7 @@ def create_embeddings_from_project(obj, info, repo_path, file_extensions, use_de
 @convert_kwargs_to_snake_case
 def get_answer_for_question_and_create_file(obj, info, question, directory_path, filename="new_file"):
     persist_directory = 'db_code'
-    embedding = OpenAIEmbeddings()
+    embedding = HuggingFaceEmbeddings(model_name=_EMBED_MODEL)
 
     vectordb = Chroma(persist_directory=persist_directory,
                       embedding_function=embedding)

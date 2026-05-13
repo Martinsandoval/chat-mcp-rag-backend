@@ -1,20 +1,18 @@
 from ariadne import convert_kwargs_to_snake_case
 import os
-from langchain.vectorstores import Chroma
-from langchain.embeddings import OpenAIEmbeddings
-from langchain.llms import OpenAI
-from langchain.chains import RetrievalQA
-from langchain.chat_models import ChatOpenAI
-from langchain.chains import ConversationalRetrievalChain
+from langchain_community.vectorstores import Chroma
+from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI, OpenAI
+from langchain_classic.chains import RetrievalQA, ConversationalRetrievalChain
 from utils.process import extract_code_from_response
 
-os.environ['OPENAI_API_KEY'] = 'REDACTED_OPENAI_KEY_2'
+_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 @convert_kwargs_to_snake_case
 def get_suggestion_for_text(obj, info, text):
     persist_directory = 'db'
-    embedding = OpenAIEmbeddings()
+    embedding = HuggingFaceEmbeddings(model_name=_EMBED_MODEL)
 
     vectordb = Chroma(persist_directory=persist_directory,
                       embedding_function=embedding)
@@ -38,7 +36,7 @@ def get_suggestion_for_text(obj, info, text):
 @convert_kwargs_to_snake_case
 def get_code_solution_for_question(obj, info, question):
     persist_directory = 'db_code'
-    embedding = OpenAIEmbeddings()
+    embedding = HuggingFaceEmbeddings(model_name=_EMBED_MODEL)
 
     vectordb = Chroma(persist_directory=persist_directory,
                       embedding_function=embedding)

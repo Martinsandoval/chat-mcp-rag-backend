@@ -1,4 +1,6 @@
+import json
 import os
+import tempfile
 from urllib.parse import urlencode
 
 from flask import redirect, request, jsonify, session, url_for
@@ -8,6 +10,17 @@ from database import db
 from database.models import OAuthToken
 
 CREDENTIALS_FILE = "credentials.json"
+
+# In production, supply the full credentials.json content via this env var
+# so the file doesn't need to exist on disk.
+_CREDENTIALS_JSON_ENV = os.environ.get("GOOGLE_CREDENTIALS_JSON", "")
+if _CREDENTIALS_JSON_ENV and not os.path.exists(CREDENTIALS_FILE):
+    try:
+        _data = json.loads(_CREDENTIALS_JSON_ENV)
+        with open(CREDENTIALS_FILE, "w") as _f:
+            json.dump(_data, _f)
+    except Exception:
+        pass
 GMAIL_SCOPES = [
     "https://www.googleapis.com/auth/gmail.send",
     "https://www.googleapis.com/auth/userinfo.email",
